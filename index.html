@@ -1,25 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="" />
-    <meta name="viewport" content="initial-scale=1, width=device-width" />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HWLK0PZVBM"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-HWLK0PZVBM', { send_page_view: false });
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/startup.jsx"></script>
-    <style>
-      body {
-        background-size: 24px 24px;
-        opacity: 1;
-      }
-    </style>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProxyHub - Advanced Web Proxy</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="proxy-container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>ProxyHub</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" id="historyBtn" title="History">
+                        <i class="fas fa-history"></i>
+                    </button>
+                    <button class="btn-icon" id="settingsBtn" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="btn-icon" id="clearBtn" title="Clear Data">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="search-bar">
+                    <input type="text" id="urlInput" placeholder="Enter URL (https://example.com)" class="url-input">
+                    <button id="goBtn" class="btn-primary">
+                        <i class="fas fa-arrow-right"></i> Go
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs-container">
+                <div class="tabs-header">
+                    <div class="tabs-list" id="tabsList"></div>
+                    <button id="newTabBtn" class="btn-new-tab">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="tabs-content" id="tabsContent"></div>
+            </div>
+        </div>
+
+        <div class="modal" id="historyModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Browsing History</h2>
+                    <input type="text" id="historySearch" placeholder="Search..." class="modal-search">
+                    <button class="btn-close" onclick="closeModal('historyModal')"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="history-list" id="historyList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="settingsModal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="btn-close" onclick="closeModal('settingsModal')"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-tabs">
+                        <button class="settings-tab-btn active" data-tab="general"><i class="fas fa-sliders-h"></i> General</button>
+                        <button class="settings-tab-btn" data-tab="privacy"><i class="fas fa-lock"></i> Privacy</button>
+                        <button class="settings-tab-btn" data-tab="advanced"><i class="fas fa-cog"></i> Advanced</button>
+                        <button class="settings-tab-btn" data-tab="appearance"><i class="fas fa-palette"></i> Appearance</button>
+                    </div>
+
+                    <div class="settings-tab active" id="general">
+                        <div class="setting-item">
+                            <label>Tab Cloaking</label>
+                            <div class="toggle-switch"><input type="checkbox" id="tabCloaking"><span class="toggle-slider"></span></div>
+                            <p class="setting-desc">Hide proxy activity</p>
+                        </div>
+                        <div class="setting-item">
+                            <label>Custom Tab Title</label>
+                            <input type="text" id="customTabTitle" placeholder="Google" class="setting-input">
+                        </div>
+                        <div class="setting-item">
+                            <label>Custom Tab Icon</label>
+                            <input type="text" id="customTabIcon" placeholder="URL to icon" class="setting-input">
+                        </div>
+                    </div>
+
+                    <div class="settings-tab" id="privacy">
+                        <div class="setting-item">
+                            <label>Enable Cookies</label>
+                            <div class="toggle-switch"><input type="checkbox" id="enableCookies" checked><span class="toggle-slider"></span></div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Custom Browser Agent</label>
+                            <textarea id="customAgent" class="setting-textarea"></textarea>
+                            <button class="btn-secondary" id="resetAgentBtn">Reset</button>
+                        </div>
+                        <div class="setting-item">
+                            <label>Block Cookies</label>
+                            <div class="toggle-switch"><input type="checkbox" id="blockCookies"><span class="toggle-slider"></span></div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Block Trackers</label>
+                            <div class="toggle-switch"><input type="checkbox" id="blockTrackers" checked><span class="toggle-slider"></span></div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Block JavaScript</label>
+                            <div class="toggle-switch"><input type="checkbox" id="blockJS"><span class="toggle-slider"></span></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-tab" id="advanced">
+                        <div class="setting-item">
+                            <label>CAPTCHA Support</label>
+                            <div class="toggle-switch"><input type="checkbox" id="captchaSupport" checked><span class="toggle-slider"></span></div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Backend URL</label>
+                            <input type="text" id="backendUrl" placeholder="api/proxy.php" class="setting-input">
+                        </div>
+                        <div class="setting-item">
+                            <label>Timeout (seconds)</label>
+                            <input type="number" id="timeout" value="30" min="5" max="300" class="setting-input">
+                        </div>
+                        <div class="setting-item">
+                            <label>Cache Size (MB)</label>
+                            <input type="number" id="cacheSize" value="100" class="setting-input">
+                        </div>
+                        <button class="btn-secondary" id="clearCacheBtn">Clear Cache</button>
+                        <button class="btn-secondary" id="clearHistoryBtn">Clear History</button>
+                        <button class="btn-danger" id="resetSettingsBtn">Reset Settings</button>
+                    </div>
+
+                    <div class="settings-tab" id="appearance">
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <div class="theme-options">
+                                <button class="theme-option" data-theme="dark"><i class="fas fa-moon"></i> Dark</button>
+                                <button class="theme-option" data-theme="light"><i class="fas fa-sun"></i> Light</button>
+                                <button class="theme-option" data-theme="auto"><i class="fas fa-circle-half-stroke"></i> Auto</button>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Font Size</label>
+                            <div class="slider-container">
+                                <input type="range" id="fontSize" min="12" max="18" value="14" class="setting-slider">
+                                <span id="fontSizeLabel">14px</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Accent Color</label>
+                            <input type="color" id="accentColor" value="#6366f1" class="color-input">
+                        </div>
+                        <div class="setting-item">
+                            <label>Compact Mode</label>
+                            <div class="toggle-switch"><input type="checkbox" id="compactMode"><span class="toggle-slider"></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('settingsModal')">Close</button>
+                    <button class="btn-primary" id="saveSettingsBtn">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="captchaModal">
+            <div class="modal-content">
+                <div class="modal-header"><h2>CAPTCHA Challenge</h2></div>
+                <div class="modal-body">
+                    <div id="captchaContent"></div>
+                    <input type="text" id="captchaInput" placeholder="Enter CAPTCHA" class="setting-input">
+                    <button class="btn-primary" id="submitCaptchaBtn">Submit</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
 </html>
